@@ -1,0 +1,46 @@
+{% extends shell('app') %}
+{% from "dataset_transfer/_offer.html" import answer, dataset_link, state with context %}
+
+{% block title %}{{ _('A dataset offered to you') }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h3 mb-1">{{ _('A dataset offered to you') }}</h1>
+    <p class="text-muted mb-0">{{ dataset_link(dataset) }}</p>
+</div>
+
+{% include "dataset_transfer/_flashes.html" %}
+
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">{{ _('From') }}</dt>
+            <dd class="col-sm-9">{{ transfer.from_user.email if transfer.from_user else '—' }}</dd>
+            {% if transfer.message %}
+            <dt class="col-sm-3">{{ _('Their note') }}</dt>
+            <dd class="col-sm-9">{{ transfer.message }}</dd>
+            {% endif %}
+            {% if dataset is not none %}
+            <dt class="col-sm-3">{{ _('Versions') }}</dt>
+            <dd class="col-sm-9">{{ dataset.all_versions() | length }}</dd>
+            {% endif %}
+            <dt class="col-sm-3">{{ _('State') }}</dt>
+            <dd class="col-sm-9">{{ state(transfer) }}</dd>
+            {% if transfer.is_pending() and transfer.expires_at %}
+            <dt class="col-sm-3">{{ _('Lapses') }}</dt>
+            <dd class="col-sm-9">{{ transfer.expires_at.strftime('%Y-%m-%d') }}</dd>
+            {% endif %}
+        </dl>
+    </div>
+</div>
+
+{% if transfer.is_pending() %}
+<p class="small">{{ _('Accepted, the dataset is yours, with every version of it, its files and its identifiers. Declined, it stays with its owner.') }}</p>
+<div class="d-flex gap-2">
+    {{ answer('accept', transfer, _('Accept'), 'btn-primary', form, url_for('dataset_transfer.inbox')) }}
+    {{ answer('decline', transfer, _('Decline'), 'btn-light', form, url_for('dataset_transfer.inbox')) }}
+</div>
+{% else %}
+<a href="{{ url_for('dataset_transfer.inbox') }}" class="btn btn-outline-secondary">{{ _('Your transfers') }}</a>
+{% endif %}
+{% endblock %}

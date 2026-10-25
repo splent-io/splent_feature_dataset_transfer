@@ -1,27 +1,34 @@
+"""Template hooks for splent_feature_dataset_transfer.
+
+- dataset.view.actions, in the actions of a dataset's page, for its owner:
+  the way to offer it to another account, or, while an offer of its
+  lineage waits, to whom it went and the way to withdraw it. Nothing for
+  anybody else, nor for a withdrawn dataset, which nobody takes over.
 """
-Template hooks for splent_feature_dataset_transfer.
 
-Register hooks here to inject HTML into the product's layout slots.
-Only register layout.scripts if this feature has compiled frontend assets.
+from flask import render_template
+from flask_login import current_user
+from markupsafe import Markup
 
-Examples:
+from splent_framework.hooks.template_hooks import register_template_hook
 
-    from splent_framework.hooks.template_hooks import register_template_hook
-    from flask import render_template, url_for
 
-    # Inject a sidebar fragment
-    def my_sidebar():
-        return render_template("hooks/sidebar_items.html")
+def transfer_action(dataset):
+    if not (
+        getattr(current_user, "is_authenticated", False)
+        and dataset.user_id == current_user.id
+        and not dataset.is_withdrawn()
+    ):
+        return ""
+    from splent_io.splent_feature_dataset_transfer.services import TransferService
 
-    register_template_hook("layout.authenticated_sidebar", my_sidebar)
-
-    # Inject the compiled JS bundle (only if assets/dist/ exists)
-    def dataset_transfer_scripts():
-        return (
-            '<script src="'
-            + url_for("dataset_transfer.assets", subfolder="dist", filename="splent_feature_dataset_transfer.bundle.js")
-            + '"></script>'
+    return Markup(
+        render_template(
+            "hooks/transfer_action.html",
+            dataset=dataset,
+            live=TransferService().live_offer_of(dataset),
         )
+    )
 
-    register_template_hook("layout.scripts", dataset_transfer_scripts)
-"""
+
+register_template_hook("dataset.view.actions", transfer_action, order=40)

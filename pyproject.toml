@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "splent_feature_dataset_transfer"
 version = "0.0.1"
+description = "Offers of a dataset and its versions to another account: an inbox on the web, a mail with a signed link, and the uniform answer, expiry, locks and daily limit of DL-17"
 readme = "README.md"
 requires-python = ">=3.13"
 # The license of the SPLENT catalog. COPYING.LESSER and COPYING hold its
@@ -13,7 +14,10 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # The keys a feature signs its links with (splent_framework.keys), and
+    # the menu registry's badges, the account section and typed parameters
+    # before them, came in 1.26.0.
+    "splent_framework>=1.26.0",
 ]
 
 [tool.setuptools]
@@ -46,39 +50,45 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.46.0"
 
-# ── Feature Contract ──────────────────────────────────────────────────────────
-# Declares what this feature provides to and requires from the product.
-# Used by `splent feature:check` and `splent product:derive` for validation.
+# ── Feature Contract (auto-generated) ────────────────────────────────────────
+# Run `splent feature:contract --write` to refresh it from the source.
+# A refresh keeps description, category, tags, env,
+# requires.features_manual (dependencies invisible to static analysis),
+# requires.features_optional (what the scan infers is added to it)
+# and provides.routes_manual (routes built from configuration at
+# registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "dataset_transfer feature"
+description = "Offers of a dataset and its versions to another account (DL-17): an inbox in the account area, a mail with a signed link, one answer whether or not the account exists, offers that lapse, locked answers, one live offer per lineage and a daily limit per account"
+archetype = "full"
+category = "governance"
+tags = ["datasets", "transfers", "ownership", "governance"]
 
 [tool.splent.contract.provides]
-# Routes exposed by this feature
-routes = ["/dataset_transfer"]
-# Blueprint names registered into Flask
+routes     = ["/datasets/<int:dataset_id>/transfer", "/transfers", "/transfers/<int:transfer_id>/accept", "/transfers/<int:transfer_id>/cancel", "/transfers/<int:transfer_id>/decline", "/transfers/offers/<token>"]
 blueprints = ["dataset_transfer_bp"]
-# SQLAlchemy models introduced by this feature
-models = []
-# CLI commands added by this feature
-commands = []
+models     = ["DatasetTransferRequest"]
+commands   = []
+hooks      = ["dataset.view.actions"]
+services   = ["TransferService"]
+signals    = []
+translations = ["es"]
+docker     = []
 
 [tool.splent.contract.requires]
-# Other SPLENT features this feature depends on (e.g. ["auth", "mail"])
-features = []
-# Environment variables this feature expects to be set. The app.config
-# keys it reads and sets nowhere go to config_keys, which feature:contract
-# writes when there is one
-env_vars = []
+features = ["auth>=1.23.0", "dataset>=0.14.0", "mail>=1.5.0"]
+# The offers are mailed through MailService, and its link sent once (mail
+# 1.5.0's sensitive mails): the line says dataset_transfer => mail.
+features_manual = ["mail>=1.5.0"]
+features_optional = []
+env_vars = ["DATASET_TRANSFER_EXPIRY_DAYS", "DATASET_TRANSFER_MAX_OFFERS_PER_DAY"]
+signals  = ["user-deleting"]
 
-# ── Extension points ──────────────────────────────────────────────────────────
-# Declares what other features can override or extend via refinement.
-# See: splent feature:xray
 [tool.splent.contract.extensible]
-services = []
-templates = []
-models = []
-hooks = []
-routes = false
+services  = ["TransferService"]
+templates = ["dataset_transfer/inbox.html", "dataset_transfer/offer.html", "dataset_transfer/offer_page.html", "hooks/transfer_action.html"]
+models    = ["DatasetTransferRequest"]
+hooks     = ["dataset.view.actions"]
+routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────────
 # What this feature reads from the environment, and what it falls back to.
@@ -97,4 +107,19 @@ routes = false
 # Keys ending in _HOST_PORT get the product's port offset, so two products
 # can run at once.
 [tool.splent.config]
-# DATASET_TRANSFER_EXAMPLE = "value"
+# Days an offer waits for its answer. Past them it lapses: it is cancelled,
+# it can no longer be accepted, and its lineage can be offered again.
+DATASET_TRANSFER_EXPIRY_DAYS = 14
+# Offers an account makes in a day, whether or not they reach an account;
+# one more is refused (429 in API v1). 0 for no limit.
+DATASET_TRANSFER_MAX_OFFERS_PER_DAY = 10
+
+# ── Parameters ────────────────────────────────────────────────────────────────
+# The type and limits of each key above, which product:validate checks a
+# product's value against and the framework (1.22.0 and later) resolves at
+# boot: default < product < environment, a value of the wrong type stopping
+# the start instead of falling back to the default. derivation: the product
+# decides it, and an environment that changes it is drift.
+[tool.splent.config_schema]
+DATASET_TRANSFER_EXPIRY_DAYS = { type = "int", min = 1, max = 365, bind = "derivation", help = "Days an offer of a dataset waits for its answer before it lapses (DL-17)." }
+DATASET_TRANSFER_MAX_OFFERS_PER_DAY = { type = "int", min = 0, max = 1000, bind = "derivation", help = "Offers an account makes in a day, whether or not they reach an account (429 past it). 0 for no limit." }

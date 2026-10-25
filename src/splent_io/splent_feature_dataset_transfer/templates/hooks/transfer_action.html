@@ -1,0 +1,22 @@
+{#- The owner of a dataset offers it to another account, or sees to whom it
+    was offered while the offer waits, and withdraws it (dataset_transfer,
+    dataset.view.actions). -#}
+{% from "dataset/_icons.html" import icon %}
+{% if live %}
+<span class="badge text-bg-warning align-self-center"
+      title="{{ _('Nothing moves until it is accepted. It lapses on %(date)s.', date=live.expires_at.strftime('%Y-%m-%d') if live.expires_at else '—') }}">
+    {%- if live.to_address -%}
+        {{ _('Offered to %(who)s', who=live.to_address) }}
+    {%- else -%}
+        {{ _('Offered to account %(id)s', id=live.named_id()) }}
+    {%- endif -%}
+</span>
+<form method="POST" action="{{ url_for('dataset_transfer.cancel', transfer_id=live.id) }}" class="d-inline">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm btn-light">{{ _('Withdraw the offer') }}</button>
+</form>
+{% else %}
+<a href="{{ url_for('dataset_transfer.offer_form', dataset_id=dataset.id) }}" class="btn btn-sm btn-outline-secondary">
+    {{ icon('user-plus', size=16, class_='me-1') }}{{ _('Offer to another account') }}
+</a>
+{% endif %}

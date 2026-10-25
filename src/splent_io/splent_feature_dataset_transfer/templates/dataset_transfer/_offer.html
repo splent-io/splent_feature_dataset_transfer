@@ -1,0 +1,39 @@
+{#- What the pages of dataset_transfer say of an offer. -#}
+
+{#- The title of its dataset, linked to its page for whoever may open it:
+    the landing of a published one, the draft for its owner. -#}
+{% macro dataset_link(dataset) -%}
+{%- if dataset is none -%}
+    {{ _('A dataset no longer here') }}
+{%- elif dataset.is_published() -%}
+    <a href="{{ dataset.landing_path() }}">{{ dataset.ds_meta_data.title }}</a>
+{%- elif dataset.user_id == current_user.id and endpoint_exists('dataset.get_unsynchronized_dataset') -%}
+    <a href="{{ url_for('dataset.get_unsynchronized_dataset', dataset_id=dataset.id) }}">{{ dataset.ds_meta_data.title }}</a>
+{%- else -%}
+    {{ dataset.ds_meta_data.title }}
+{%- endif -%}
+{%- endmacro %}
+
+{#- Who it was offered to, as its sender named them. -#}
+{% macro recipient(transfer) -%}
+{%- if transfer.to_address -%}
+    {{ transfer.to_address }}
+{%- else -%}
+    {{ _('account %(id)s', id=transfer.named_id()) }}
+{%- endif -%}
+{%- endmacro %}
+
+{#- Its state, in a badge. -#}
+{% macro state(transfer) -%}
+{%- set colors = {'pending': 'warning', 'accepted': 'success', 'declined': 'secondary', 'cancelled': 'light'} -%}
+<span class="badge text-bg-{{ colors.get(transfer.status.value, 'light') }}">{{ transfer.status_label() }}</span>
+{%- endmacro %}
+
+{#- An answer to it, posted from the page at ``back``. -#}
+{% macro answer(action, transfer, label, style, form, back) -%}
+<form method="POST" action="{{ url_for('dataset_transfer.' ~ action, transfer_id=transfer.id) }}" class="d-inline">
+    {{ form.hidden_tag() }}
+    <input type="hidden" name="next" value="{{ back }}">
+    <button type="submit" class="btn btn-sm {{ style }}">{{ label }}</button>
+</form>
+{%- endmacro %}

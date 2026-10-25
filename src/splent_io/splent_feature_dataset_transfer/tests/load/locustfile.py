@@ -8,15 +8,15 @@ class SplentFeatureDatasetTransferBehavior(TaskSet):
 
     @task
     def index(self):
-        # 200 when the route is public, 302 when it requires login.
+        # The inbox is the account's: a visitor is sent to sign in (302).
         with self.client.get(
-            "/dataset_transfer", allow_redirects=False, catch_response=True
+            "/transfers", allow_redirects=False, catch_response=True
         ) as response:
             if response.status_code in (200, 302):
                 response.success()
             else:
                 response.failure(
-                    f"SplentFeatureDatasetTransfer index returned {response.status_code}"
+                    f"SplentFeatureDatasetTransfer inbox returned {response.status_code}"
                 )
 
 

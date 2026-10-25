@@ -1,0 +1,112 @@
+{% extends shell('app') %}
+{% from "dataset_transfer/_offer.html" import answer, dataset_link, recipient, state with context %}
+
+{% block title %}{{ _('Transfers') }}{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 class="h2 mb-1"><b>{{ _('Transfers') }}</b></h1>
+    <p class="text-muted mb-0">
+        {{ _('The datasets offered to you, and the ones you offered. A dataset changes owner only when the account it was offered to accepts it, with every version of it.') }}
+    </p>
+</div>
+
+{% include "dataset_transfer/_flashes.html" %}
+
+<h2 class="h5">{{ _('Waiting for your answer') }}</h2>
+{% if incoming %}
+<div class="table-responsive mb-4">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>{{ _('Dataset') }}</th>
+                <th>{{ _('From') }}</th>
+                <th>{{ _('Note') }}</th>
+                <th>{{ _('Lapses') }}</th>
+                <th class="sp-sticky-end"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transfer in incoming %}
+            <tr>
+                <td>{{ dataset_link(transfer.dataset) }}</td>
+                <td>{{ transfer.from_user.email if transfer.from_user else '—' }}</td>
+                <td class="small">{{ transfer.message or '—' }}</td>
+                <td class="small text-nowrap">{{ transfer.expires_at.strftime('%Y-%m-%d') if transfer.expires_at else '—' }}</td>
+                <td class="sp-sticky-end text-nowrap">
+                    {{ answer('accept', transfer, _('Accept'), 'btn-primary', form, request.path) }}
+                    {{ answer('decline', transfer, _('Decline'), 'btn-light', form, request.path) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted mb-4">{{ _('Nothing waits for your answer.') }}</p>
+{% endif %}
+
+<h2 class="h5">{{ _('Offered by you') }}</h2>
+{% if outgoing %}
+<div class="table-responsive mb-4">
+    <table class="table align-middle">
+        <thead>
+            <tr>
+                <th>{{ _('Dataset') }}</th>
+                <th>{{ _('To') }}</th>
+                <th>{{ _('Offered') }}</th>
+                <th>{{ _('Lapses') }}</th>
+                <th class="sp-sticky-end"></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transfer in outgoing %}
+            <tr>
+                <td>{{ dataset_link(transfer.dataset) }}</td>
+                <td>{{ recipient(transfer) }}</td>
+                <td class="small text-nowrap">{{ transfer.created_at.strftime('%Y-%m-%d') }}</td>
+                <td class="small text-nowrap">{{ transfer.expires_at.strftime('%Y-%m-%d') if transfer.expires_at else '—' }}</td>
+                <td class="sp-sticky-end text-nowrap">
+                    {{ answer('cancel', transfer, _('Withdraw'), 'btn-light', form, request.path) }}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<p class="text-muted mb-4">{{ _('You have no offer waiting for an answer.') }}</p>
+{% endif %}
+
+{% if history %}
+<h2 class="h5">{{ _('Earlier') }}</h2>
+<div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead>
+            <tr>
+                <th>{{ _('Dataset') }}</th>
+                <th>{{ _('Between') }}</th>
+                <th>{{ _('State') }}</th>
+                <th>{{ _('Since') }}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for transfer in history %}
+            <tr>
+                <td>{{ dataset_link(transfer.dataset) }}</td>
+                <td class="small">
+                    {% if transfer.from_user_id == current_user.id %}
+                        {{ _('You, to %(who)s', who=recipient(transfer)) }}
+                    {% else %}
+                        {{ _('%(who)s, to you', who=transfer.from_user.email if transfer.from_user else '—') }}
+                    {% endif %}
+                </td>
+                <td>{{ state(transfer) }}</td>
+                <td class="small text-nowrap">{{ (transfer.resolved_at or transfer.created_at).strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

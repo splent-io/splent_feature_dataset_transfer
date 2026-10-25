@@ -1,19 +1,14 @@
-"""
-Signals for splent_feature_dataset_transfer.
+"""What dataset_transfer hears from auth: an account that goes takes the
+offers it made or received with it, in the same transaction as its
+deletion (user-deleting). Without that, the foreign keys to user refused
+to delete any account that had ever made or received one; dataset let go
+of them itself while they were its own."""
 
-Use ``define_signal`` to declare signals this feature emits.
-Use ``connect_signal`` to listen to signals from other features.
+from splent_framework.signals.signal_utils import connect_signal
 
-Examples::
 
-    # Define a signal (this feature emits it):
-    from splent_framework.signals.signal_utils import define_signal
-    item_created = define_signal("item-created", "splent_feature_dataset_transfer")
+@connect_signal("user-deleting", "splent_feature_dataset_transfer")
+def forget_the_account(sender, user, session, **kwargs):
+    from splent_io.splent_feature_dataset_transfer.services import TransferService
 
-    # Connect to a signal from another feature:
-    from splent_framework.signals.signal_utils import connect_signal
-
-    @connect_signal("user-registered", "splent_feature_dataset_transfer")
-    def on_user_registered(sender, user, **kwargs):
-        pass
-"""
+    TransferService.forget_account(session, user.id)
