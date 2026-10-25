@@ -140,7 +140,7 @@ which uvlhub 2.12's mails and API answers carry.
   leaves it alone, so nothing is created twice and no row moves; a new
   database gets it here, as dataset's `7e2d3e88f41c` made it. Its downgrade
   drops it only when it holds no offer. dataset 0.14.0's
-  `dataset0011_transfers_handed_over` drops the table dataset made when it
+  `dataset0011_transfers_moved` drops the table dataset made when it
   is empty and not taken over yet, so a hub without this feature keeps no
   table of it.
 - `dataset_transfer0002_offer_rules` adds `to_address` and `to_named_id`
