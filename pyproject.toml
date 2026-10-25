@@ -8,15 +8,10 @@ version = "0.1.0"
 description = "Offers of a dataset and its versions to another account: an inbox on the web, a mail with a signed link, and the uniform answer, expiry, locks and daily limit of DL-17"
 readme = "README.md"
 requires-python = ">=3.13"
-# The license of the SPLENT catalog. COPYING.LESSER and COPYING hold its
-# text; replace them and this line to publish under another license.
 license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    # The keys a feature signs its links with (splent_framework.keys), and
-    # the menu registry's badges, the account section and typed parameters
-    # before them, came in 1.26.0.
     "splent_framework>=1.26.0",
 ]
 
@@ -28,11 +23,6 @@ include-package-data = true
 where = ["src"]
 exclude = ["*.tests", "*.tests.*"]
 
-# The files the package carries besides its modules. MANIFEST.in, which
-# feature:sync-template rewrites, ships the assets, templates, translations
-# and migrations. This table is the feature's own: a file type only this
-# feature ships (a runtime, the wheels it installs) goes here and survives
-# the sync. The licenses of what is vendored are in both.
 [tool.setuptools.package-data]
 "splent_io.splent_feature_dataset_transfer" = [
     "assets/vendor/**/LICENSE*",
@@ -50,13 +40,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.46.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Offers of a dataset and its versions to another account (DL-17): an inbox in the account area, a mail with a signed link, one answer whether or not the account exists, offers that lapse, locked answers, one live offer per lineage and a daily limit per account"
 archetype = "full"
@@ -76,8 +59,6 @@ docker     = []
 
 [tool.splent.contract.requires]
 features = ["auth>=1.23.0", "dataset>=0.14.0", "mail>=1.5.0"]
-# The offers are mailed through MailService, and its link sent once (mail
-# 1.5.0's sensitive mails): the line says dataset_transfer => mail.
 features_manual = ["mail>=1.5.0"]
 env_vars = ["DATASET_TRANSFER_EXPIRY_DAYS", "DATASET_TRANSFER_MAX_OFFERS_PER_DAY"]
 signals  = ["user-deleting"]
@@ -89,22 +70,6 @@ models    = ["DatasetTransferRequest"]
 hooks     = ["dataset.view.actions"]
 routes    = true
 
-# ── Configuration ─────────────────────────────────────────────────────────────
-# What this feature reads from the environment, and what it falls back to.
-# One line per variable, the value being the default.
-#
-# This is where a default belongs, whether or not the feature ships a
-# container: docker/.env.example only exists for features that bring a
-# service, and a setting is not infrastructure. A product overrides any of
-# these in its own [tool.splent.config]; it never copies the ones it agrees
-# with. `splent product:env --merge` and `splent product:build` both read
-# this, so dev and deploy see the same values.
-#
-# Types map to what an env file can hold: true becomes "true", a list
-# becomes a comma separated string. A table, a list of tables and a list
-# item with a comma cannot, and stop the merge: write one key per value.
-# Keys ending in _HOST_PORT get the product's port offset, so two products
-# can run at once.
 [tool.splent.config]
 # Days an offer waits for its answer. Past them it lapses: it is cancelled,
 # it can no longer be accepted, and its lineage can be offered again.
@@ -113,12 +78,6 @@ DATASET_TRANSFER_EXPIRY_DAYS = 14
 # one more is refused (429 in API v1). 0 for no limit.
 DATASET_TRANSFER_MAX_OFFERS_PER_DAY = 10
 
-# ── Parameters ────────────────────────────────────────────────────────────────
-# The type and limits of each key above, which product:validate checks a
-# product's value against and the framework (1.22.0 and later) resolves at
-# boot: default < product < environment, a value of the wrong type stopping
-# the start instead of falling back to the default. derivation: the product
-# decides it, and an environment that changes it is drift.
 [tool.splent.config_schema]
 DATASET_TRANSFER_EXPIRY_DAYS = { type = "int", min = 1, max = 365, bind = "derivation", help = "Days an offer of a dataset waits for its answer before it lapses (DL-17)." }
 DATASET_TRANSFER_MAX_OFFERS_PER_DAY = { type = "int", min = 0, max = 1000, bind = "derivation", help = "Offers an account makes in a day, whether or not they reach an account (429 past it). 0 for no limit." }
