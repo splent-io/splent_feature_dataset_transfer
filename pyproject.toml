@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_dataset_transfer"
-version = "0.0.1"
+version = "0.1.0"
 description = "Offers of a dataset and its versions to another account: an inbox on the web, a mail with a signed link, and the uniform answer, expiry, locks and daily limit of DL-17"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -79,7 +79,6 @@ features = ["auth>=1.23.0", "dataset>=0.14.0", "mail>=1.5.0"]
 # The offers are mailed through MailService, and its link sent once (mail
 # 1.5.0's sensitive mails): the line says dataset_transfer => mail.
 features_manual = ["mail>=1.5.0"]
-features_optional = []
 env_vars = ["DATASET_TRANSFER_EXPIRY_DAYS", "DATASET_TRANSFER_MAX_OFFERS_PER_DAY"]
 signals  = ["user-deleting"]
 
