@@ -32,7 +32,7 @@
                 <td>{{ dataset_link(transfer.dataset) }}</td>
                 <td>{{ transfer.from_user.email if transfer.from_user else '—' }}</td>
                 <td class="small">{{ transfer.message or '—' }}</td>
-                <td class="small text-nowrap">{{ transfer.expires_at.strftime('%Y-%m-%d') if transfer.expires_at else '—' }}</td>
+                <td class="small text-nowrap">{{ transfer.expires_at | time_tag if transfer.expires_at else _('Never') }}</td>
                 <td class="sp-sticky-end text-nowrap">
                     {{ answer('accept', transfer, _('Accept'), 'btn-primary', form, request.path) }}
                     {{ answer('decline', transfer, _('Decline'), 'btn-light', form, request.path) }}
@@ -64,8 +64,8 @@
             <tr>
                 <td>{{ dataset_link(transfer.dataset) }}</td>
                 <td>{{ recipient(transfer) }}</td>
-                <td class="small text-nowrap">{{ transfer.created_at.strftime('%Y-%m-%d') }}</td>
-                <td class="small text-nowrap">{{ transfer.expires_at.strftime('%Y-%m-%d') if transfer.expires_at else '—' }}</td>
+                <td class="small text-nowrap">{{ transfer.created_at | time_tag }}</td>
+                <td class="small text-nowrap">{{ transfer.expires_at | time_tag if transfer.expires_at else _('Never') }}</td>
                 <td class="sp-sticky-end text-nowrap">
                     {{ answer('cancel', transfer, _('Withdraw'), 'btn-light', form, request.path) }}
                 </td>
@@ -102,7 +102,7 @@
                     {% endif %}
                 </td>
                 <td>{{ state(transfer) }}</td>
-                <td class="small text-nowrap">{{ (transfer.resolved_at or transfer.created_at).strftime('%Y-%m-%d') }}</td>
+                <td class="small text-nowrap">{{ (transfer.resolved_at or transfer.created_at) | time_tag }}</td>
             </tr>
             {% endfor %}
         </tbody>

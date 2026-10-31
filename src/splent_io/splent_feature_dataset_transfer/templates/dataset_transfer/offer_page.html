@@ -28,7 +28,7 @@
             <dd class="col-sm-9">{{ state(transfer) }}</dd>
             {% if transfer.is_pending() and transfer.expires_at %}
             <dt class="col-sm-3">{{ _('Lapses') }}</dt>
-            <dd class="col-sm-9">{{ transfer.expires_at.strftime('%Y-%m-%d') }}</dd>
+            <dd class="col-sm-9">{{ transfer.expires_at | time_tag }}</dd>
             {% endif %}
         </dl>
     </div>

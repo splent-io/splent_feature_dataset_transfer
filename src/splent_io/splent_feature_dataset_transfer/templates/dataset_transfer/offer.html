@@ -13,7 +13,7 @@
 
 {% if live %}
 <div class="alert alert-warning">
-    {{ _('It was offered to %(who)s on %(date)s, and the offer waits for an answer. Withdraw it from your transfers before you offer it again.', who=recipient(live), date=live.created_at.strftime('%Y-%m-%d')) }}
+    {{ _('It was offered to %(who)s on %(date)s, and the offer waits for an answer. Withdraw it from your transfers before you offer it again.', who=recipient(live), date=live.created_at | date) }}
     <a href="{{ url_for('dataset_transfer.inbox') }}" class="alert-link">{{ _('Your transfers') }}</a>
 </div>
 {% else %}

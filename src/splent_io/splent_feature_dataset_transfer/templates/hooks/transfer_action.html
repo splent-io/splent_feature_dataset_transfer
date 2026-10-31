@@ -3,7 +3,7 @@
     dataset.view.actions). -#}
 {% if live %}
 <span class="badge text-bg-warning align-self-center"
-      title="{{ _('Nothing moves until it is accepted. It lapses on %(date)s.', date=live.expires_at.strftime('%Y-%m-%d') if live.expires_at else '—') }}">
+      title="{{ _('Nothing moves until it is accepted. It lapses on %(date)s.', date=live.expires_at | date if live.expires_at else _('no set day')) }}">
     {%- if live.to_address -%}
         {{ _('Offered to %(who)s', who=live.to_address) }}
     {%- else -%}
