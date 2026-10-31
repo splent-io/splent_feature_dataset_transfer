@@ -32,13 +32,14 @@ outbox; the answers to the sender carry no secret, and are retried.
 import logging
 from datetime import timedelta
 
-from flask import current_app, url_for
+from flask import current_app
 from flask_babel import lazy_gettext as _l
 from itsdangerous import BadSignature
 from sqlalchemy.exc import IntegrityError
 from splent_framework.db import db
 from splent_framework.keys import TOKENS, serializer
 from splent_framework.services.service_locator import service_proxy
+from splent_framework.urls import external_url_for
 
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
@@ -354,7 +355,7 @@ class TransferService:
         mailed. It names the offer and its recipient, and opens nothing by
         itself: the page answers its recipient alone, signed in."""
         token = self._signer().dumps({"offer": transfer.id, "to": transfer.to_user_id})
-        return url_for("dataset_transfer.offer_page", token=token, _external=True)
+        return external_url_for("dataset_transfer.offer_page", token=token)
 
     def from_link(self, token: str, user) -> DatasetTransferRequest | None:
         """The offer a link names, when it is genuine, younger than any
