@@ -5,7 +5,9 @@ import tomllib
 from pathlib import Path
 
 import pytest
-from splent_framework.params.schema import ParamError, parse_schema
+from flask import Flask
+from splent_framework.params import runtime
+from splent_framework.params.schema import ParamError, parse_schema, read_pyproject
 
 from splent_io import splent_feature_dataset_transfer
 from splent_io.splent_feature_dataset_transfer import config
@@ -48,15 +50,24 @@ def test_a_value_the_schema_refuses(declared, key, value):
         declared.get(key).convert(value)
 
 
-def test_config_reads_the_same_defaults(declared, monkeypatch):
+def test_the_framework_resolves_the_defaults(declared, monkeypatch):
+    """config.py reads nothing: the framework puts every key in app.config,
+    typed."""
     for key in declared.params:
         monkeypatch.delenv(key, raising=False)
+    app = Flask(__name__)
+    registry = runtime.ParamRegistry()
+    registry.add(
+        read_pyproject(
+            "splent_feature_dataset_transfer", tomllib.loads(PYPROJECT.read_text())
+        )
+    )
+    app.extensions[runtime.PARAMS_KEY] = registry
 
-    class App:
-        config = {}
+    config.inject_config(app)
+    runtime.resolve_feature(app, "splent_io.splent_feature_dataset_transfer")
 
-    config.inject_config(App)
-
-    assert App.config == {
-        key: param.convert(param.default) for key, param in declared.params.items()
+    assert {key: app.config[key] for key in declared.params} == {
+        "DATASET_TRANSFER_EXPIRY_DAYS": 14,
+        "DATASET_TRANSFER_MAX_OFFERS_PER_DAY": 10,
     }

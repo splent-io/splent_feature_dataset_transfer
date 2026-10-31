@@ -46,10 +46,6 @@ from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_dataset.authors import clean_text
 from splent_io.splent_feature_dataset.fair_metadata import site_publisher
 from splent_io.splent_feature_dataset.lineage import LineageService
-from splent_io.splent_feature_dataset_transfer.config import (
-    DEFAULT_EXPIRY_DAYS,
-    DEFAULT_MAX_OFFERS_PER_DAY,
-)
 from splent_io.splent_feature_dataset_transfer.errors import (
     TooManyOffers,
     TransferError,
@@ -80,14 +76,11 @@ MAX_ID = 2**31 - 1
 
 
 def expiry_days() -> int:
-    return int(
-        current_app.config.get("DATASET_TRANSFER_EXPIRY_DAYS") or DEFAULT_EXPIRY_DAYS
-    )
+    return current_app.config["DATASET_TRANSFER_EXPIRY_DAYS"]
 
 
 def offers_per_day() -> int:
-    value = current_app.config.get("DATASET_TRANSFER_MAX_OFFERS_PER_DAY")
-    return DEFAULT_MAX_OFFERS_PER_DAY if value is None else int(value)
+    return current_app.config["DATASET_TRANSFER_MAX_OFFERS_PER_DAY"]
 
 
 class TransferService:

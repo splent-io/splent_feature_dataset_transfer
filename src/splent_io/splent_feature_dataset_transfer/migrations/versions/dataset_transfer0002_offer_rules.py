@@ -35,7 +35,7 @@ depends_on = None
 
 TABLE = "dataset_transfer_request"
 UNIQUE = "uq_dataset_transfer_request_pending_key"
-#: config.DEFAULT_EXPIRY_DAYS, as it is today: a migration keeps its own
+#: DATASET_TRANSFER_EXPIRY_DAYS's default, as it is today: a migration keeps its own
 #: copy of the rule it applies.
 EXPIRY_DAYS = 14
 
