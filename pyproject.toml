@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_dataset_transfer"
-version = "0.1.0"
+version = "0.2.0"
 description = "Offers of a dataset and its versions to another account: an inbox on the web, a mail with a signed link, and the uniform answer, expiry, locks and daily limit of DL-17"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -58,8 +58,8 @@ translations = ["es"]
 docker     = []
 
 [tool.splent.contract.requires]
-features = ["auth>=1.23.0", "dataset>=0.14.0", "mail>=1.5.0", "icons"]
-features_manual = ["mail>=1.5.0", "icons"]
+features = ["auth>=1.23.0", "dataset>=0.14.0", "icons", "mail>=1.5.0"]
+features_manual = ["icons", "mail>=1.5.0"]
 env_vars = ["DATASET_TRANSFER_EXPIRY_DAYS", "DATASET_TRANSFER_MAX_OFFERS_PER_DAY"]
 signals  = ["user-deleting"]
 
