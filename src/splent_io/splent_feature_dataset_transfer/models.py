@@ -8,8 +8,8 @@ under a name that cannot refuse it. The offer waits here until the
 recipient accepts or declines, the sender cancels, or it lapses.
 
 The table is the one dataset kept up to 0.13.0 (dataset_transfer_request),
-taken over with its rows and its ids, which uvlhub 2.12's mails and API
-answers carry. What DL-17 adds:
+taken over with its rows and its ids, which mails and API answers already
+sent carry. What DL-17 adds:
 
 - ``to_address`` and ``to_named_id``, the account as the sender named it,
   an address or an id. An offer to an address or an id with no account
@@ -18,8 +18,8 @@ answers carry. What DL-17 adds:
   the offer lapses as any other does.
 - ``expires_at``, when it lapses: cancelled, with ``cancel_reason``
   expired, the moment anything reads it past then.
-- ``cancel_reason``: sender, expired, or migration, the offers the move
-  from uvlhub 2.12 cancelled (D13 b) (and duplicate, see DUPLICATE).
+- ``cancel_reason``: sender, expired, or migration, the offers a migration
+  from an older hub cancelled (D13 b) (and duplicate, see DUPLICATE).
 - ``pending_key``, ``lineage:<root id>`` while it is pending and empty once
   it is not: the unique key that keeps a lineage to one live offer,
   whoever makes one at the same time.
@@ -120,10 +120,10 @@ class DatasetTransferRequest(db.Model):
     resolved_at = db.Column(db.DateTime)
 
     # The account as the sender named it: an address, as they wrote it in
-    # small letters, or an id. Neither for an offer of uvlhub 2.12's.
+    # small letters, or an id. Neither for an offer made before DL-17.
     to_address = db.Column(db.String(ADDRESS_LENGTH), nullable=True)
     to_named_id = db.Column(db.Integer, nullable=True)
-    # None for an offer of uvlhub 2.12's, which never lapsed (and none of
+    # None for an offer made before DL-17, which never lapsed (and none of
     # them is pending: D13 b).
     expires_at = db.Column(db.DateTime, nullable=True)
     cancel_reason = db.Column(db.String(16), nullable=True)
@@ -162,8 +162,8 @@ class DatasetTransferRequest(db.Model):
         Its recipient knows its own id, and the sender learns it once the
         recipient answers. Until then the sender sees what they named, the
         id they gave or nothing for an address, so the answer to an offer
-        never says whether an address has an account (DL-17). An offer of
-        uvlhub 2.12's names its recipient as it always did.
+        never says whether an address has an account (DL-17). An offer made
+        before DL-17 names its recipient as it always did.
         """
         if self.to_address is None and self.to_named_id is None:
             return self.to_user_id

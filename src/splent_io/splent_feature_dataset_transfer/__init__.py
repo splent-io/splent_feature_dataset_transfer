@@ -12,7 +12,7 @@
   the count of what waits for its answer. The recipient is mailed a signed
   link to the offer, sent once.
 - API v1's transfer routes are dataset_api's, which asks TransferService:
-  a product that has both serves them at uvlhub 2.12's addresses (CO-1).
+  a product that has both serves them at API v1's addresses (CO-1).
 """
 
 from flask_babel import lazy_gettext as _l

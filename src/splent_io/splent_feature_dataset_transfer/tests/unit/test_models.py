@@ -47,7 +47,7 @@ def test_an_offer_to_an_id_names_that_id_whether_or_not_it_is_an_account():
     assert blind.named_id() == 99
 
 
-def test_an_offer_of_uvlhub_2_12_names_its_recipient_as_it_did():
+def test_an_offer_made_before_dl17_names_its_recipient_as_it_did():
     legacy = _offer(status=DatasetTransferStatus.CANCELLED)
 
     assert legacy.to_user_id_seen_by(SENDER) == RECIPIENT

@@ -2,8 +2,8 @@
 
 The `dataset_transfer` feature of a [SPLENT](https://splent.io) product line.
 
-Offers of a dataset, and every version of it, to another account (DL-17 of
-uvlhub 3.0). The owner offers it, the account it is offered to accepts or
+Offers of a dataset, and every version of it, to another account (DL-17).
+The owner offers it, the account it is offered to accepts or
 declines it, and only then does the lineage change owner. It was part of
 [splent_feature_dataset](https://git.splent.io/splent-io/splent_feature_dataset)
 up to 0.13.0, reachable through API v1 alone; it is an optional feature of
@@ -101,7 +101,7 @@ refusals; API v1 answers them in English, as it always did.
 
 ## API v1
 
-The five routes uvlhub 2.12's clients call are dataset_api's, which asks
+The five routes API v1's clients call are dataset_api's, which asks
 this feature's `TransferService` (registered under that name, the one
 dataset gave it):
 
@@ -115,7 +115,7 @@ dataset gave it):
 
 They keep their methods, statuses and keys (CO-1). What changed is what
 DL-17 asks: an offer to an address or an id with no account that may sign
-in is a 202 like any other, where 2.12 answered 404 or 400, and the
+in is a 202 like any other, where the older API answered 404 or 400, and the
 `to_user_id` of an offer to an address is null for its sender until the
 account answers. A product without this feature serves none of them, and
 dataset_api registers no `datasets:transfer` scope.
@@ -133,7 +133,7 @@ product decides them.
 ## The table
 
 `dataset_transfer_request`, the one dataset kept, with its rows and its ids,
-which uvlhub 2.12's mails and API answers carry.
+which mails and API answers already sent carry.
 
 - `dataset_transfer0001_requests` takes it over as uvl took featuremodel's
   table over: a database dataset migrated has it already, and the revision
@@ -155,13 +155,13 @@ which uvlhub 2.12's mails and API answers carry.
 An account that goes takes the offers it made or received with it, in the
 transaction of its deletion (auth's `user-deleting`).
 
-## Moving from uvlhub 2.12 (D13 b)
+## Moving from an older hub (D13 b)
 
-The migrator loads `dataset_transfer_request` with its ids. An offer still
+A migrator from the hub before this feature loads `dataset_transfer_request` with its ids. An offer still
 pending at the cutover is cancelled: `status` `CANCELLED`, `resolved_at` the
 cutover, `cancel_reason` `migration`, no `pending_key`; the others keep
 their state. `to_address`, `to_named_id` and `expires_at` stay NULL for
-every row: an offer of 2.12 names its recipient by its account, as it did.
+every row: an older offer names its recipient by its account, as it did.
 The notices to both parties are the migrator's, held in mail's outbox until
 the end of RB-2.
 
