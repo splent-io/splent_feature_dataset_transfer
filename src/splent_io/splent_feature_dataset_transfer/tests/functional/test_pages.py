@@ -37,7 +37,7 @@ def _page(test_client, path) -> str:
 
 
 def _flash(response) -> str:
-    found = re.search(r'class="alert alert-\w+">([^<]*)<', _text(response))
+    found = re.search(r'class="alert alert-\w+[^"]*"[^>]*>([^<]*)<', _text(response))
     return found.group(1).strip() if found else ""
 
 
