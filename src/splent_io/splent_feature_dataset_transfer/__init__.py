@@ -67,7 +67,3 @@ def _register_menus():
         badge=_waiting,
         match=INBOX_ENDPOINTS,
     )
-
-
-def inject_context_vars(app):
-    return {}

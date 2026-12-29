@@ -25,18 +25,13 @@ sent carry. What DL-17 adds:
   whoever makes one at the same time.
 """
 
-from datetime import datetime, timezone
 from enum import Enum
 
 from flask_babel import lazy_gettext as _l
 from sqlalchemy import Enum as SQLAlchemyEnum
 
+from splent_framework.dates import utcnow
 from splent_framework.db import db
-
-
-def utcnow() -> datetime:
-    """Now, in UTC, without the zone, the way the DateTime columns keep it."""
-    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 class DatasetTransferStatus(Enum):
