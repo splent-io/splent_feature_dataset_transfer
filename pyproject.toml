@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "splent_feature_dataset_transfer"
-version = "0.3.1"
+version = "0.3.2"
 description = "Offers of a dataset and its versions to another account: an inbox on the web, a mail with a signed link, and the uniform answer, expiry, locks and daily limit of DL-17"
 readme = "README.md"
 requires-python = ">=3.13"
