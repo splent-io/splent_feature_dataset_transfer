@@ -41,11 +41,12 @@ from splent_framework.keys import TOKENS, serializer
 from splent_framework.services.service_locator import service_proxy
 from splent_framework.urls import external_url_for
 
-from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_dataset.authors import clean_text
 from splent_io.splent_feature_dataset.fair_metadata import site_publisher
 from splent_io.splent_feature_dataset.lineage import LineageService
+from splent_io.splent_feature_dataset.models import DataSet
+from splent_io.splent_feature_dataset.repositories import DataSetRepository
 from splent_io.splent_feature_dataset_transfer.errors import (
     TooManyOffers,
     TransferError,
@@ -88,6 +89,8 @@ class TransferService:
 
     def __init__(self):
         self.repository = DatasetTransferRequestRepository()
+        self.datasets = DataSetRepository()
+        self.accounts = UserRepository()
         self.lineages = LineageService()
 
     @property
@@ -95,6 +98,14 @@ class TransferService:
         return db.session
 
     # ── Offering ─────────────────────────────────────────────────────────
+
+    def offerable(self, dataset_id: int, user) -> DataSet | None:
+        """The dataset ``dataset_id`` when ``user`` owns it and it is not
+        withdrawn."""
+        dataset = self.datasets.get_by_id(dataset_id)
+        if dataset is None or dataset.user_id != user.id or dataset.is_withdrawn():
+            return None
+        return dataset
 
     def offer(
         self, dataset, sender, *, email=None, user_id=None, message=None
@@ -113,9 +124,9 @@ class TransferService:
             # No account has it, and the column could not keep it.
             raise TransferError(_l("user_id must be an integer."))
         account = (
-            self.session.get(User, int(user_id))
+            self.accounts.get_by_id(int(user_id))
             if user_id is not None
-            else UserRepository().find_by_email(address)
+            else self.accounts.find_by_email(address)
         )
         if account is not None and account.id == sender.id:
             raise TransferError(_l("The dataset already belongs to that account."))
@@ -175,14 +186,7 @@ class TransferService:
         made = self.repository.made_since(sender.id, since)
         if made < limit:
             return
-        oldest = (
-            DatasetTransferRequest.query.filter(
-                DatasetTransferRequest.from_user_id == sender.id,
-                DatasetTransferRequest.created_at >= since,
-            )
-            .order_by(DatasetTransferRequest.created_at)
-            .first()
-        )
+        oldest = self.repository.oldest_since(sender.id, since)
         wait = (oldest.created_at + timedelta(days=1) - now) if oldest else timedelta(0)
         raise TooManyOffers(limit, max(int(wait.total_seconds()), 1))
 
@@ -300,6 +304,16 @@ class TransferService:
         if transfer is not None and transfer.has_lapsed():
             self._lapse(transfer)
             self.session.commit()
+        return transfer
+
+    def get_for(self, transfer_id: int, user) -> DatasetTransferRequest | None:
+        """The offer ``transfer_id`` when ``user`` made or received it."""
+        transfer = self.get(transfer_id)
+        if transfer is None or user.id not in (
+            transfer.from_user_id,
+            transfer.to_user_id,
+        ):
+            return None
         return transfer
 
     def involving(self, user_id: int, status: str | None = None):
@@ -424,12 +438,8 @@ class TransferService:
     def forget_account(session, user_id: int) -> int:
         """Delete the offers ``user_id`` made or received, through
         ``session`` (auth's user-deleting). Returns how many."""
-        offers = session.query(DatasetTransferRequest).filter(
-            (DatasetTransferRequest.from_user_id == user_id)
-            | (DatasetTransferRequest.to_user_id == user_id)
-        )
         count = 0
-        for offer in offers:
+        for offer in DatasetTransferRequestRepository.involving_in(session, user_id):
             session.delete(offer)
             count += 1
         return count

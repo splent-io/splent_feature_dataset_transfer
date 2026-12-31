@@ -55,6 +55,27 @@ class DatasetTransferRequestRepository(BaseRepository):
             self.model.from_user_id == user_id, self.model.created_at >= since
         ).count()
 
+    def oldest_since(
+        self, user_id: int, since: datetime
+    ) -> DatasetTransferRequest | None:
+        """The first offer ``user_id`` made since then."""
+        return (
+            self.model.query.filter(
+                self.model.from_user_id == user_id, self.model.created_at >= since
+            )
+            .order_by(self.model.created_at)
+            .first()
+        )
+
+    @staticmethod
+    def involving_in(session, user_id: int):
+        """The query of the offers an account made or received, through the
+        ``session`` that deletes it."""
+        return session.query(DatasetTransferRequest).filter(
+            (DatasetTransferRequest.from_user_id == user_id)
+            | (DatasetTransferRequest.to_user_id == user_id)
+        )
+
     def lapsed(self, now: datetime, limit: int) -> list[DatasetTransferRequest]:
         """Pending offers past their expiry, at most ``limit`` of them."""
         return (

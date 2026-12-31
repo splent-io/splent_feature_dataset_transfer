@@ -47,20 +47,15 @@ def _refusal_text(exc: DatasetOwnershipError) -> str:
 def _own_dataset_or_404(dataset_id) -> DataSet:
     """The signed-in account's dataset ``dataset_id``, not withdrawn.
     Anything else is a 404, so an id gives nothing away."""
-    from splent_framework.db import db
-
-    dataset = db.session.get(DataSet, dataset_id)
-    if dataset is None or dataset.user_id != current_user.id or dataset.is_withdrawn():
+    dataset = TransferService().offerable(dataset_id, current_user)
+    if dataset is None:
         abort(404)
     return dataset
 
 
 def _party_or_404(transfer_id):
-    transfer = TransferService().get(transfer_id)
-    if transfer is None or current_user.id not in (
-        transfer.from_user_id,
-        transfer.to_user_id,
-    ):
+    transfer = TransferService().get_for(transfer_id, current_user)
+    if transfer is None:
         abort(404)
     return transfer
 
